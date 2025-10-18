@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro Usuários</title>
+    <style>
+        .erro {
+            color: blue;
+            font-size: 0.9em;
+        }
+        .sucesso {
+            color: green;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+        input {
+            display: block;
+            margin-bottom: 5px;
+        }
+        label {
+            margin-top: 10px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cadastro Usuários</h1>
+    <form id="formCadastro">
+        <label>Nome: <input type="text" id="nome"></label>
+        <div id="erroNome" class="erro"></div>
+
+        <label>Usuário: <input type="text" id="usuario"></label>
+        <div id="erroUsuario" class="erro"></div>
+
+        <label>Senha: <input type="password" id="senha"></label>
+        <div id="erroSenha" class="erro"></div>
+
+        <label>Email: <input type="email" id="email"></label>
+        <div id="erroEmail" class="erro"></div>
+
+        <label>Data de Nascimento: <input type="date" id="nascimento"></label>
+        <div id="erroNascimento" class="erro"></div>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+    <div id="mensagemSucesso" class="sucesso"></div>
+
+    <script>
+        const form = document.getElementById("formCadastro")
+        const erroNome = document.getElementById("erroNome")
+        const erroUsuario = document.getElementById("erroUsuario")
+        const erroSenha = document.getElementById("erroSenha")
+        const erroEmail = document.getElementById("erroEmail")
+        const erroNascimento = document.getElementById("erroNascimento")
+        const mensagemSucesso = document.getElementById("mensagemSucesso")
+
+        function limparErros() {
+            erroNome.textContent = ""
+            erroUsuario.textContent = ""
+            erroSenha.textContent = ""
+            erroEmail.textContent = ""
+            erroNascimento.textContent = ""
+            mensagemSucesso.textContent = ""
+        }
+
+        function calcularIdade(dataNascimento) {
+            const hoje = new Date()
+            const nascimento = new Date(dataNascimento)
+            let idade = hoje.getFullYear() - nascimento.getFullYear()
+            const m = hoje.getMonth() - nascimento.getMonth()
+            if (m < 0 || (m === 0 && hoje.getDate() < nascimento.getDate())) {
+                idade--
+            }
+            return idade
+        }
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault()
+            limparErros()
+            try {
+                const nome = document.getElementById("nome").value.trim()
+                const usuario = document.getElementById("usuario").value.trim()
+                const senha = document.getElementById("senha").value.trim()
+                const email = document.getElementById("email").value.trim()
+                const nascimento = document.getElementById("nascimento").value
+
+                if (!nome) throw { campo: "nome", mensagem: "Nome é obrigatório." }
+                if (!usuario) throw { campo: "usuario", mensagem: "Usuário é obrigatório." }
+                if (!senha) throw { campo: "senha", mensagem: "Senha é obrigatória." }
+                if (!email) throw { campo: "email", mensagem: "Email é obrigatório." }
+                if (!nascimento) throw { campo: "nascimento", mensagem: "Data de nascimento é obrigatória." }
+
+                const idade = calcularIdade(nascimento)
+                if (idade < 18) throw { campo: "nascimento", mensagem: "Idade mínima é 18 anos." }
+
+                mensagemSucesso.textContent = "Cadastro realizado com sucesso!"
+                form.reset()
+            } catch (erro) {
+                switch(erro.campo) {
+                    case "nome":
+                        erroNome.textContent = erro.mensagem
+                        break
+                    case "usuario":
+                        erroUsuario.textContent = erro.mensagem
+                        break
+                    case "senha":
+                        erroSenha.textContent = erro.mensagem
+                        break
+                    case "email":
+                        erroEmail.textContent = erro.mensagem
+                        break
+                    case "nascimento":
+                        erroNascimento.textContent = erro.mensagem
+                        break
+                }
+            }
+        })
+    </script>
+</body>
+</html>
